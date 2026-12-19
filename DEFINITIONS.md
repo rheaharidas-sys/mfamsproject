@@ -17,7 +17,7 @@ baseline, which does not see lineups, fouls or injuries (stated limitation).
 | Spacing | At most one run per 300 game-seconds per game; later overlapping runs dropped. |
 | Eligible | 120 <= secs_left <= 2640 (not the opening minutes, not the last 2 minutes), baseline win prob. between 0.03 and 0.97 before and after, |margin| <= 20 after the run, regulation only. |
 | Excluded/flagged | Any ejection, technical foul, or injury-tagged play in the 90 s before t0 (information other than the score). |
-| Lag L | Single feed-delay estimate: the shift in -30..+120 s that maximises the correlation between |price change| and |score change| over all study games. Estimated once, before looking at post-run reactions. Price at offset k means the last book row at or before t0 + L + k. |
+| Lag L | Single feed-delay estimate: the shift in -90..+60 s (widened, see Amendment 1) that maximises the correlation between |price change| and |score change| over all study games. Estimated once, before looking at post-run reactions. Price at offset k means the last book row at or before t0 + L + k. |
 | Offsets | -60 s, 0, +60 s, +180 s, +300 s relative to t0 + L. |
 | gap(k) | (market - baseline) at offset k, signed so POSITIVE = market favours the running team more than the baseline does. |
 | Overreaction | mean gap(+60 s) > the same quantity at placebo moments. |
@@ -34,3 +34,13 @@ baseline, which does not see lineups, fouls or injuries (stated limitation).
 * Fewer than 30 eligible runs -> report as a pilot: descriptive plots and intervals, no significance claims.
 * If the placebo also shows a gap, the gap is a baseline problem, not a runs effect.
 * Cannot know from this data: *why* traders moved (belief in momentum, casual flow, market makers pulling quotes).
+
+## Amendment 1 (Sat 2026-12-19, ~15:20 PT; made before any post-run price reactions were analysed)
+**Reason.** Live collection showed ESPN's play-by-play reaches us a median ~30 s after each play's own `wallclock`
+(range ~13-53 s, from 45 plays in one game: receive time minus wallclock). Since the market can react before ESPN
+publishes a play, the true shift between price moves and feed timestamps may be negative.
+**Change.** Lag search range for L widened from -30..+120 s to -90..+60 s. Nothing else changes: the method for
+choosing L (maximise the correlation between |price change| and |score change| over all study games, estimated once
+before looking at post-run reactions) is unchanged.
+**Also noted.** The play-by-play source is ESPN (`wallclock`, 1-second resolution), not cdn.nba.com, because the NBA
+server blocked the collection network. Receive time (`t_recv`) is recorded for every play and is the fallback timestamp.
