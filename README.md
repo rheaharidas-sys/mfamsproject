@@ -1,26 +1,17 @@
-# NBA runs project: Day 1 kit
+# NBA scoring runs vs. live prediction-market prices
 
-## Tonight (do these in order)
-1. `pip install requests pandas numpy scikit-learn matplotlib`
-2. **Start collecting first** (leave it running; use `tmux`/`screen` or just don't close the window):
-   `python collector.py`
-   - Within ~1 minute check `data/raw/*_meta.json`: does `question`/`outcomes` look like the right
-     moneyline and is `token_home` the HOME team's token? If a game says "no Polymarket event" use
-     `--map map.json` with `{"<gameId>": {"token_home": "<token id>"}}` (token ids are on the market page / Gamma API).
-   - Prevent sleep. Only the console output tells you if the network drops; the script retries by itself.
-3. In a second window, test whether history can replace live collection:
-   `python probe_history.py nba-<away>-<home>-<yyyy-mm-dd>` (a game from a few days ago).
-4. Build and fit the baseline (needs internet, takes ~10-15 min because it is polite to the server):
-   `python fetch_history.py && python fit_baseline.py`
-   Look at `data/calibration.png`: points should hug the diagonal, especially the right panel.
+Question: after a big scoring run, does the live Polymarket game-winner price move further than a score-and-time
+baseline says it should, and does the excess reverse? Definitions are pre-registered in `DEFINITIONS.md`
+(see its dated amendment). Data never leaves `data/` (git-ignored).
 
-## Files
-- `collector.py` live logger (market + play-by-play, UTC stamps). `tests/test_collector.py` shows it works against a mock.
-- `fetch_history.py`, `fit_baseline.py`, `model.py` baseline win-probability model.
-- `DEFINITIONS.md` pre-registered definitions. Do not edit after seeing results.
+## Run order
+1. `python collector_espn.py`  - during games. Polymarket prices + ESPN play-by-play, UTC-stamped, to `data/raw/`.
+   (`collector.py` is the original cdn.nba.com version; that host blocked the collection network.)
+2. `python fetch_history_espn.py`  - Elo pre-game odds + play-by-play for past games (training window ends the day before the study games).
+3. `python fit_baseline.py`  - fits the win-probability baseline, writes `data/calibration.png` and `data/baseline_params.json`.
+4. `probe_history.py` is superseded: Polymarket's old CLOB history endpoint is retired; use
+   `https://data-api.polymarket.com/v2/prices-history?tokenId=...&start=...&end=...&bucketSeconds=60`.
 
-## Honest status
-Everything was tested on synthetic data or a local mock server because my workspace cannot reach
-Polymarket or NBA servers. Endpoint names come from their public docs / the `nba_api` project, but the
-first real run may need small tweaks (field names, slug format). That is exactly what step 2's check is for.
-The Polymarket event-slug guess (`nba-away-home-date`) is the most likely thing to need `--map`.
+## Known data facts
+- ESPN play-by-play reaches us ~30 s (p10 ~20 s, p90 ~55-60 s) after each play's own `wallclock`; handled in the lag step of `DEFINITIONS.md`.
+- Polymarket history (1-minute buckets) matched live-recorded mids within ~1.5c at the median on one game; live data is finer.
