@@ -70,3 +70,11 @@ continues.
 **Not changed.** Lag L, the gap/overreaction/reversal definitions, the placebo rule and the three outcome interpretations.
 **Honest limit.** The 8-point threshold was chosen because it yields enough events, not because it is a special size of run. That
 is why the 10-point version is kept as a check.
+
+### Erratum to Amendment 2 (Sun 2026-12-20, ~02:10 PT; still before any post-run price reaction was analysed)
+Amendment 2, item 2, contains two sentences that contradict each other about how to read the 1-minute history: "price at a time is
+the last history point at or before it" and "the +60 s offset is the first point at or after t0 + 60 s". The second one is withdrawn.
+**Rule that applies:** for every offset k, the backfill price is the last history point stamped at or before t0 + L + k (a
+forward-fill, never a later point). Reason, tested on the 2 live games with a full second-level book: at grid minutes where history has
+no point, the forward-filled value differs from the live mid by a median 0.0 cent (p90 about 3 cents), so omitted minutes mean
+"unchanged"; reading a *later* point would leak the future into the offset. Forward-fill is allowed to be up to 15 minutes stale.
