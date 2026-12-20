@@ -1,10 +1,10 @@
 # Do prediction markets overreact to NBA scoring runs?
 
-**The question:** when a team goes on a big scoring run, does the live Polymarket price for that game move *further* than it
+When a team goes on a big scoring run, does the live Polymarket price for that game move *further* than it
 should, and does it drift back afterward? "Should" = a simple win-probability model that only knows the score, the time left,
 and how good each team looked before tip-off.
 
-**Short answer (so far):** no overreaction. If anything the market is a few seconds behind the model right after a run and catches
+**Short answer:** no overreaction. If anything the market is a few seconds behind the model right after a run and catches
 up within a few minutes. The catch: most of our price data is only 1-minute resolution, so we can't tell "slow market" from
 "stale price". Full numbers are in [`RESULTS.md`](RESULTS.md), the picture is `results/day3_gap_paths.png`.
 
@@ -12,9 +12,9 @@ up within a few minutes. The catch: most of our price data is only 1-minute reso
 
 ---
 
-## How the project works, start to finish
+## The Project
 
-### 0. Pre-registration (`DEFINITIONS.md`)
+### 0. Pre-registration 
 Before looking at any price reactions I wrote down exactly what counts as a run, what gets excluded, how "overreaction" is
 measured, and how I'd compare against normal moments. Changes are logged as dated amendments:
 - **Amendment 1:** widened the lag search range after seeing ESPN's feed is slow.
