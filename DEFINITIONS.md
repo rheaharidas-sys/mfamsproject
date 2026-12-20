@@ -44,3 +44,29 @@ choosing L (maximise the correlation between |price change| and |score change| o
 before looking at post-run reactions) is unchanged.
 **Also noted.** The play-by-play source is ESPN (`wallclock`, 1-second resolution), not cdn.nba.com, because the NBA
 server blocked the collection network. Receive time (`t_recv`) is recorded for every play and is the fallback timestamp.
+
+## Amendment 2 (Sun 2026-12-20, ~01:55 PT; made before any post-run price reactions were analysed and before any new games were collected or backfilled)
+**Reason.** The 4 games recorded on 2026-12-19 contain only 2 eligible runs under the registered definition (10 points
+in <=180 game-seconds), far short of the 30 needed for inference (per-game rates by threshold were counted on run
+frequency and eligibility only; price reactions were not looked at). Polymarket also still serves 1-minute price
+history for roughly the last 8 days, so about 55 finished games from 2026-12-12..18 can be added, and live recording
+continues.
+**Changes.**
+1. **Primary run definition:** net swing >= **8** points in <= 180 game-seconds (was 10). The registered 10-in-180 definition
+   becomes a **robustness check** and is reported alongside. All other rules (300 game-second spacing, eligibility filters,
+   placebo matching, offsets, bootstrap over games) are unchanged.
+2. **Two samples, reported separately and then pooled:**
+   * *Live sample:* games recorded second-by-second by `collector_espn.py` (2026-12-19 onward). Price at offset k = last book
+     mid at or before t0 + L + k, with the registered L = +3 s.
+   * *Backfill sample:* finished games 2026-12-12..18 from `backfill_prices.py`, using Polymarket 1-minute history. Checked on the 4
+     live games, a history point stamped T equals the live mid as of T (median abs. diff 0.5 cent, 90% within 1 cent), so price
+     at a time is the last history point at or before it. Offsets are therefore read at minute resolution (+/- up to 60 s), and
+     the +60 s offset is the first point at or after t0 + 60 s. The backfill sample is expected to be noisier at the short offsets.
+3. **Baseline for backfill games:** out-of-fold predictions (5-fold GroupKFold by game, as in `fit_baseline.py`), so no game is
+   scored by a model that trained on it. Pre-game Elo is the value as of that game's date.
+4. **Sample rule:** inference is claimed only if eligible primary-definition runs >= 30 (counted before reactions are seen); otherwise
+   the result is a pilot, as registered. The number of *games*, not runs, sets the bootstrap's reliability; runs within a game
+   are not independent.
+**Not changed.** Lag L, the gap/overreaction/reversal definitions, the placebo rule and the three outcome interpretations.
+**Honest limit.** The 8-point threshold was chosen because it yields enough events, not because it is a special size of run. That
+is why the 10-point version is kept as a check.
