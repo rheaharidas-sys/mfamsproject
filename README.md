@@ -6,9 +6,9 @@ and how good each team looked before tip-off.
 
 **Short answer:** no overreaction. If anything the market is a few seconds behind the model right after a run and catches
 up within a few minutes. The catch: most of our price data is only 1-minute resolution, so we can't tell "slow market" from
-"stale price". Full numbers are in [`RESULTS.md`](RESULTS.md), the picture is `results/day3_gap_paths.png`.
+"stale price". Full numbers are in [`RESULTS.md`](RESULTS.md), the picture is `results/gap_paths.png`.
 
-![gap after a run vs placebo](results/day3_gap_paths.png)
+![gap after a run vs placebo](results/gap_paths.png)
 
 ---
 
@@ -72,7 +72,7 @@ look like at the same times. Error bars come from resampling whole **games** 200
 ```
 python analysis/analyze.py
 ```
-Outputs `results/day3_results.json` and `results/day3_gap_paths.png`.
+Outputs `results/final_results.json` and `results/gap_paths.png`.
 
 ---
 
@@ -101,8 +101,8 @@ minutes, which is where the open question is.
 | file | what it's for |
 |---|---|
 | `DEFINITIONS.md` | the pre-registered plan + dated amendments |
-| `RESULTS.md` | Day 3 numbers and caveats |
-| `DAY1_AUDIT.md`, `DAY2_NOTES.md` | data checks and the cleaning / lag / run-detection notes |
+| `RESULTS.md` | the final numbers and caveats |
+| `DATA_AUDIT.md`, `CLEANING_AND_RUN_DETECTION.md` | data checks and the cleaning / lag / run-detection notes |
 | `collector_espn.py`, `collector.py` | live recorders (ESPN version is the one used) |
 | `backfill_prices.py` | download past games' prices and plays |
 | `fetch_history_espn.py`, `fit_baseline.py`, `model.py` | the baseline win-probability model |

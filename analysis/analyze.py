@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Day 3: the pre-registered test (DEFINITIONS.md + Amendments 1-2).
+"""The final pre-registered test (DEFINITIONS.md + Amendments 1-2).
 For each run, excess(k) = gap_run(k) - mean(gap over its matched placebos)(k). Overreaction = mean excess(+60).
 Reversal = slope of [gap(+300)-gap(+60)] on gap(+60) for runs minus the same slope for placebos.
-Uncertainty: bootstrap resampling whole GAMES (2000 draws). Writes results/day3_results.json and results/day3_gap_paths.png."""
+Uncertainty: bootstrap resampling whole GAMES (2000 draws). Writes results/final_results.json and results/gap_paths.png."""
 import json, sys
 import numpy as np, pandas as pd
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
@@ -66,7 +66,7 @@ def main():
     res["robust10_all"] = summarize("ROBUSTNESS (>=10 pts) pooled", R10, P10)
     for nm, m in (("home runs", R8.direction == "home"), ("away runs", R8.direction == "away"), ("favourite running", (R8.sign * (R8.pre_prob - .5) > 0)), ("underdog running", (R8.sign * (R8.pre_prob - .5) <= 0))):
         res["primary_" + nm.replace(" ", "_")] = summarize(f"PRIMARY split: {nm}", R8[m], P8[P8.run_id.isin(R8[m].run_id)])
-    json.dump(res, open("results/day3_results.json", "w"), indent=1, default=float)
+    json.dump(res, open("results/final_results.json", "w"), indent=1, default=float)
     # picture: mean gap path, runs vs placebo, with game-bootstrap band on the difference shown in the title numbers
     fig, ax = plt.subplots(figsize=(7.2, 4.2)); s = res["primary_all"]["stats"]
     ax.axhline(0, color="#9c9c9c", lw=1)
@@ -75,7 +75,7 @@ def main():
     ax.set(xlabel="seconds after the run ends", ylabel="market minus baseline, signed toward the running team", xlim=(-80, 430))
     ax.set_title(f"Primary sample: {res['primary_all']['n_runs']} runs, {res['primary_all']['n_games']} games", fontsize=11, loc="left")
     for sp in ("top", "right"): ax.spines[sp].set_visible(False)
-    plt.tight_layout(); plt.savefig("results/day3_gap_paths.png", dpi=140)
+    plt.tight_layout(); plt.savefig("results/gap_paths.png", dpi=140)
 
 if __name__ == "__main__":
     main()

@@ -1,4 +1,4 @@
-# Day 3 results (pre-registered test; see DEFINITIONS.md incl. Amendments 1-2)
+# Results: do prices overreact to scoring runs? (pre-registered test; see DEFINITIONS.md incl. Amendments 1-2)
 
 Primary sample: 161 runs (>= 8 points in <= 3 min) in 57 games, 772 matched placebo moments. 156 runs come from the 1-minute
 backfill (out-of-fold baseline), 5 from the live second-level recordings. Game-level bootstrap, 2000 draws.
