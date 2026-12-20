@@ -20,8 +20,8 @@ def features(margin, secs_left, pre_logit):
     return np.column_stack([x1, x2])
 
 
-def fit(df, C=100.0):
-    m = LogisticRegression(C=C, max_iter=1000)
+def fit(df):
+    m = LogisticRegression(penalty=None, max_iter=2000)  # no C: works across sklearn versions
     m.fit(features(df.margin, df.secs_left, df.pre_logit), df.home_win)
     return dict(b0=float(m.intercept_[0]), b1=float(m.coef_[0][0]), b2=float(m.coef_[0][1]))
 
